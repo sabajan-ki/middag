@@ -160,7 +160,7 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted);border-top:1px solid 
     </div>
   </div>
   <div class="days" id="days"></div>
-  <p class="hint">Trykk 🔒 for å beholde en rett når dere foreslår på nytt. ↻ bytter bare den dagen, og ✎ lar dere velge selv.</p>
+  <p class="hint">Trykk 🔒 for å beholde en rett når du foreslår på nytt. ↻ bytter bare den dagen, og ✎ lar deg velge selv.</p>
   <div class="card">
     <label class="lbl" style="margin-top:0">Lenge siden sist</label>
     <div class="inspo" id="inspo"></div>
@@ -220,14 +220,14 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted);border-top:1px solid 
   <div class="card">
     <label class="lbl" style="margin-top:0" for="portions">Antall porsjoner</label>
     <input type="number" id="portions" min="1" max="20" step="1">
-    <p class="hint">Appen regner selv om alle mengder til dette tallet, både i handlelista og i ingredienslistene. Oppskriftene i banken er skrevet for 4. To voksne og tre barn tilsvarer omtrent 5.</p>
+    <p class="hint">Appen regner selv om alle mengder til dette tallet, både i handlelista og i ingredienslistene. Oppskriftene i banken er skrevet for 4.</p>
     <label class="lbl">Fast rytme i uka</label>
     <div class="rules" id="rules"></div>
     <label class="lbl">Rekkefølge i butikken</label>
-    <p class="hint" style="margin-top:0">Flytt avdelingene i den rekkefølgen dere går gjennom Kiwi, så følger handlelista samme runde.</p>
+    <p class="hint" style="margin-top:0">Flytt avdelingene i den rekkefølgen du går gjennom butikken, så følger handlelista samme runde.</p>
     <div id="deptOrder" class="bank"></div>
     <label class="lbl">Bytt ut ingredienser</label>
-    <p class="hint" style="margin-top:0">Ingredienser dere ikke liker, byttes ut i alle retter og i handlelista. La «bytt til» stå tomt for å bare fjerne varen.</p>
+    <p class="hint" style="margin-top:0">Ingredienser du ikke liker, byttes ut i alle retter og i handlelista. La «bytt til» stå tomt for å bare fjerne varen.</p>
     <div id="swapList" class="bank"></div>
     <div class="grid2" style="margin-top:6px"><input type="text" id="swapFrom" placeholder="Vare, f.eks. erter"><input type="text" id="swapTo" placeholder="Bytt til, f.eks. 1 stk brokkoli"></div>
     <button class="btn small" id="swapAdd" style="margin-top:6px">Legg til bytte</button>
@@ -235,11 +235,21 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted);border-top:1px solid 
     <div class="chips">
       <button class="chip" id="optQuick" aria-pressed="true">Maks 30 min på hverdager</button>
       <button class="chip" id="optReuse" aria-pressed="true">Gjenbruk ferskvarer i uka</button>
-      <button class="chip" id="optMine" aria-pressed="true">Mest våre egne retter og favoritter</button>
+      <button class="chip" id="optMine" aria-pressed="true">Mest egne retter og favoritter</button>
     </div>
   </div>
   <div class="card">
-    <label class="lbl" style="margin-top:0">Felles liste for dere to</label>
+    <label class="lbl" style="margin-top:0">Kopi av planen</label>
+    <p class="hint" style="margin-top:0">Planen ligger i nettleseren på denne enheten. Lagre en kopi som fil for å ta vare på den eller flytte den til en annen enhet. Kopien har med uker, egne retter, faste varer og valgene over.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn main" id="saveCopy">Lagre kopi</button>
+      <button class="btn" id="loadCopy">Hent kopi</button>
+      <input type="file" id="copyFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <details class="card" id="shareCard">
+    <summary><b>Del planen med flere</b> <span class="hint">valgfritt</span></summary>
+    <p class="hint" style="margin-top:6px">Appen virker uten dette. Vil flere se og endre samme plan, kan den lagres i et Google-regneark du selv eier. Det tar rundt et kvarter å sette opp, og <a href="https://github.com/sabajan-ki/middag#dele-planen-med-flere" target="_blank" rel="noopener">veiledningen ligger på GitHub</a>.</p>
     <div id="shareState"></div>
     <label class="lbl" for="apiUrl">Adresse til Apps Script</label>
     <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec">
@@ -251,7 +261,7 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted);border-top:1px solid 
       <button class="btn" id="disconnect">Koble fra</button>
     </div>
     <p class="hint">Lenken inneholder nøkkelen. Den som har lenken, kan se og endre planen, så send den bare til den som skal bruke den.</p>
-  </div>
+  </details>
 </section>
 
 <footer>Middagsbanken er laget som inspirasjon: vanlige norske hverdagsretter med hovedingredienser for 4 porsjoner. Salt, pepper og olje er ikke tatt med.</footer>
@@ -327,110 +337,38 @@ const CATS = [["fisk","Fisk"],["kylling","Kylling"],["kjøtt","Kjøtt"],["vegeta
 /* ---------- varekatalog: avdeling og hvordan varen kan kjøpes ved storhandel ---------- */
 const DEPTS_ALL = ["Frukt og grønt","Brød","Frokost og pålegg","Kjøtt og kylling","Fisk","Meieri og egg","Frysedisken","Tørrvarer og hermetikk","Krydder og sauser","Drikke","Snacks og godteri","Husholdning og hygiene","Annet"];
 function deptOrder(){ const o = (S.settings.deptOrder || []).filter(d => DEPTS_ALL.includes(d)); DEPTS_ALL.forEach(d => { if (!o.includes(d)) o.push(d); }); return o; }
-/* Faste varer for en familie på fem: [vare, avdeling, dager mellom hver gang (0 = ved behov)] */
-const STAPLES_DEFAULT = [
- ["bananer","Frukt og grønt",7],["epler","Frukt og grønt",7],["appelsiner","Frukt og grønt",7],
- ["brød","Brød",7],["knekkebrød","Brød",14],
- ["havregryn","Frokost og pålegg",14],["frokostblanding","Frokost og pålegg",14],["gulost","Frokost og pålegg",7],["brunost","Frokost og pålegg",14],
- ["leverpostei","Frokost og pålegg",14],["skinkepålegg","Frokost og pålegg",7],["makrell i tomat","Frokost og pålegg",14],["syltetøy","Frokost og pålegg",30],
- ["peanøttsmør","Frokost og pålegg",30],["kaviar","Frokost og pålegg",30],
- ["melk","Meieri og egg",7],["yoghurt","Meieri og egg",7],["egg","Meieri og egg",7],["smør","Meieri og egg",14],
- ["frø","Tørrvarer og hermetikk",30],["hvetemel","Tørrvarer og hermetikk",30],["sukker","Tørrvarer og hermetikk",30],["olje","Tørrvarer og hermetikk",30],["kakao","Tørrvarer og hermetikk",30],
- ["ketchup","Krydder og sauser",30],["majones","Krydder og sauser",30],["sennep","Krydder og sauser",30],["salt","Krydder og sauser",0],["pepper","Krydder og sauser",0],
- ["juice","Drikke",7],["kaffe","Drikke",14],["te","Drikke",30],["saft","Drikke",14],
- ["frosne bær","Frysedisken",14],
- ["dopapir","Husholdning og hygiene",14],["tørkerull","Husholdning og hygiene",14],["oppvaskmaskintabletter","Husholdning og hygiene",30],["oppvaskmiddel","Husholdning og hygiene",30],
- ["vaskemiddel","Husholdning og hygiene",30],["søppelposer","Husholdning og hygiene",30],["bakepapir","Husholdning og hygiene",30],["matpapir","Husholdning og hygiene",30],
- ["fryseposer","Husholdning og hygiene",30],["tannkrem","Husholdning og hygiene",30],["såpe","Husholdning og hygiene",30],["sjampo","Husholdning og hygiene",30],
+/* Faste varer en ny bruker starter med: [vare, avdeling, handel, mengde]. Alt kan endres under Handleliste. */
+const STAPLES_START = [
+ ["bananer","Frukt og grønt","uke"],["epler","Frukt og grønt","uke"],
+ ["brød","Brød","uke"],["knekkebrød","Brød","måned"],
+ ["melk","Meieri og egg","uke"],["egg","Meieri og egg","uke"],["yoghurt","Meieri og egg","uke"],["smør","Meieri og egg","måned"],
+ ["gulost","Frokost og pålegg","uke"],["kokt skinke","Frokost og pålegg","uke"],["havregryn","Frokost og pålegg","måned"],["syltetøy","Frokost og pålegg","måned"],
+ ["hvetemel","Tørrvarer og hermetikk","måned"],["sukker","Tørrvarer og hermetikk","måned"],["olje","Tørrvarer og hermetikk","behov"],
+ ["ketchup","Krydder og sauser","behov"],["salt","Krydder og sauser","behov"],["pepper","Krydder og sauser","behov"],
+ ["kaffe","Drikke","måned"],["te","Drikke","behov"],
+ ["dopapir","Husholdning og hygiene","måned"],["tørkerull","Husholdning og hygiene","måned"],["oppvaskmiddel","Husholdning og hygiene","behov"],
+ ["vaskemiddel","Husholdning og hygiene","behov"],["søppelposer","Husholdning og hygiene","behov"],["bakepapir","Husholdning og hygiene","behov"],
+ ["tannkrem","Husholdning og hygiene","behov"],["såpe","Husholdning og hygiene","behov"],
 ];
-/* Tilpasset etter Kiwi-kvittering 26.09.26: dere baker brød selv, kjøpebrød er til de minste */
-const STAPLES_V2 = [
- ["sammalt hvete","Tørrvarer og hermetikk",30],["gjær","Tørrvarer og hermetikk",14],
- ["porchetta","Frokost og pålegg",7],["baconterninger","Kjøtt og kylling",14],["fløtepudding","Fisk",14],
- ["matfløte","Meieri og egg",14],["smågodt","Snacks og godteri",7],["snacks","Snacks og godteri",7],
-];
-/* Fra storhandel-kvittering Kiwi 20.05.26 */
-const STAPLES_V3 = [
- ["sjokolademelk","Meieri og egg",7],["havredrikk barista","Meieri og egg",7],["gresk yoghurt","Meieri og egg",7],["margarin","Meieri og egg",14],
- ["polarbrød","Brød",7],["druer","Frukt og grønt",7],["agurk til matpakka","Frukt og grønt",7],
- ["spekeskinke","Frokost og pålegg",14],["fenalår","Frokost og pålegg",14],["salami eller ostepølse","Frokost og pålegg",7],
- ["kjeks (Bixit, Safari)","Snacks og godteri",7],["vann 5 l","Drikke",14],["rosiner","Tørrvarer og hermetikk",30],
- ["grovbakstmel","Tørrvarer og hermetikk",30],["frossen mango","Frysedisken",14],["våtservietter","Husholdning og hygiene",30],
-];
-const STAPLES_RENAME = {"brød":"kjøpebrød (til de minste)","skinkepålegg":"kokt skinke"};
-const EVERY = [[7,"Hver uke"],[14,"Annenhver uke"],[30,"Hver måned"],[0,"Ved behov"]];
+const STAPLES_VER = 5; // planer med dette tallet eller lavere beholder varene sine som de er
 const HOLDBAR_DEPTS = new Set(["Tørrvarer og hermetikk","Krydder og sauser","Husholdning og hygiene","Frysedisken","Drikke"]);
 function ensureStaples(){
-  ensureStaplesInner();
-  // lås hver fast vare til en handel: hver uke -> ukeshandel, annenhver uke/måned -> månedshandel (annenhver uke = 2 stk)
+  if (!Array.isArray(S.staples)){ // ny bruker: startliste, lagres først når noe endres
+    S.staples = STAPLES_START.map(([n, dept, plan, amt = ""], i) => ({id:"s" + i, n, dept, plan, amt, empty:false, last:null}));
+    S.staplesV = STAPLES_VER;
+    return;
+  }
+  // eldre planer hadde intervall i dager i stedet for handel
   let changed = false;
-  (S.staples || []).forEach(st => {
+  S.staples.forEach(st => {
     if (st.plan) return;
     st.plan = st.every === 7 ? "uke" : !st.every ? "behov" : "måned";
     st.amt = st.amt || (st.every === 14 ? "2 stk" : "");
     changed = true;
   });
-  // v4 (27.09.26): tilpasset familiens egne vaner – baker brød og knekkebrød selv, havregrøt til frokost i hverdagen
-  if ((S.staplesV || 0) < 4){ applyV4(); S.staplesV = 4; changed = true; }
-  if (S.staplesV < 5){ // fenalår og porchetta ut, «spekemat» som samlepost
-    S.staples = S.staples.filter(x => x.n !== "fenalår" && x.n !== "porchetta");
-    if (!S.staples.some(x => x.n === "spekemat")) S.staples.push({id:"s5_spekemat", n:"spekemat", dept:"Frokost og pålegg", plan:"behov", amt:"", empty:false, last:null});
-    S.staplesV = 5; changed = true;
-  }
+  if ((S.staplesV || 0) < STAPLES_VER){ S.staplesV = STAPLES_VER; changed = true; }
   if (changed) setTimeout(save);
 }
-function applyV4(){
-  const find = n => S.staples.find(x => x.n === n);
-  const set = (n, o) => { const st = find(n); if (st) Object.assign(st, o); return st; };
-  const add = (n, dept, plan, amt = "") => { if (!find(n)) S.staples.push({id:"s4_" + n.replace(/\W+/g, "_"), n, dept, plan, amt, empty:false, last:null}); };
-  S.staples = S.staples.filter(x => x.n !== "knekkebrød");
-  if (!set("kjøpebrød (til de minste)", {n:"brød til barna", plan:"uke"})) add("brød til barna", "Brød", "uke");
-  add("rugsprø", "Brød", "måned", "2 pk");
-  set("polarbrød", {plan:"behov", amt:""});
-  set("havregryn", {plan:"uke", amt:"2 pk"});
-  set("rosiner", {plan:"måned", amt:"2 pk"});
-  add("kanel", "Krydder og sauser", "måned");
-  set("sukker", {plan:"måned"});
-  set("frokostblanding", {plan:"behov", amt:""});
-  ["gulost","salami eller ostepølse","kokt skinke","spekeskinke","syltetøy","melk"].forEach(n => set(n, {plan:"uke", amt:""}));
-  ["leverpostei","brunost","makrell i tomat","peanøttsmør","kaviar","fenalår","porchetta","vann 5 l","saft","te"].forEach(n => set(n, {plan:"behov", amt:""}));
-  if (!set("juice", {n:"eplejuice", plan:"uke"})) add("eplejuice", "Drikke", "uke");
-  add("Farris Bris", "Drikke", "behov"); add("cola", "Drikke", "behov");
-  if (!set("kaffe", {n:"filterkaffe (Moccamaster)", plan:"måned", amt:"2 pk"})) add("filterkaffe (Moccamaster)", "Drikke", "måned", "2 pk");
-  add("kaffebønner (espresso)", "Drikke", "måned");
-  // rask middag for dager med dårlig tid
-  S.custom ||= [];
-  if (!S.custom.some(c => /fjordland/i.test(c.n))){
-    S.custom.push({id:"e_fjordland", n:"Risengrynsgrøt fra Fjordland", k:"vegetar", t:5, kos:false, helg:false, lines:["3 pk risengrynsgrøt (Fjordland)"]});
-    S.never ||= []; if (!S.never.includes("e_fjordland")) S.never.push("e_fjordland"); // velges selv på travle dager, foreslås ikke
-  }
-  DISHES = allDishes();
-}
-function ensureStaplesInner(){
-  if (Array.isArray(S.staples)){
-    const v = S.staplesV || 1;
-    if (v < 3){ // én gang per versjon: legg til varer fra kvitteringene og gi noen varer bedre navn
-      if (v < 2){
-        S.staples.forEach(st => { if (STAPLES_RENAME[st.n]) st.n = STAPLES_RENAME[st.n]; });
-        STAPLES_V2.forEach(([n, dept, every], i) => { if (!S.staples.some(x => x.n === n)) S.staples.push({id:"s2_" + i, n, dept, every, empty:false, last:null}); });
-      }
-      STAPLES_V3.forEach(([n, dept, every], i) => { if (!S.staples.some(x => x.n === n)) S.staples.push({id:"s3_" + i, n, dept, every, empty:false, last:null}); });
-      S.staplesV = 3; setTimeout(save);
-    }
-    return;
-  }
-  S.staplesV = 3;
-  // første gang: ukevarer er på tide nå, resten spres utover så første handletur ikke blir enorm
-  const today = new Date();
-  S.staples = STAPLES_DEFAULT.concat(STAPLES_V2, STAPLES_V3).map(([n0, dept, every], i) => ({id:"s" + i, n:STAPLES_RENAME[n0] || n0, dept, every, empty:false,
-    last: every === 7 ? null : every === 14 ? ymd(addDays(today, -7)) : every === 30 ? ymd(addDays(today, -15 - (i % 3) * 5)) : null}));
-}
-function stapleDue(st, until, last = st.last){
-  if (st.empty) return true;
-  if (!st.every) return false;
-  return !last || addDays(new Date(last + "T12:00"), st.every) <= until;
-}
-const everyName = e => (EVERY.find(x => x[0] === +e) || [0, "Ved behov"])[1].toLowerCase();
 const CATALOG = {
  "Frukt og grønt": "løk rødløk hvitløk gulrot potet brokkoli paprika agurk tomat cherrytomat isbergsalat purre sitron blomkål squash kålrot hodekål søtpotet pære sjampinjong avokado",
  "Brød": "tortilla hamburgerbrød lomper pitabrød brød flatbrød focaccia nanbrød rugsprø",
@@ -485,25 +423,25 @@ function fmtQty(q, u){
   return `${Math.round(q * 2) / 2} ${u}`.replace(".", ",");
 }
 
-/* ---------- tilstand (felles for begge) ---------- */
-const DEFAULT = { v:0, settings:{portions:5, rules:["fisk","valgfritt","vegetar","fisk","kos","helg","helg"], quick:true, reuse:true, mine:true, swaps:[{from:"erter", to:"1 stk brokkoli"}]},
+/* ---------- tilstand ---------- */
+const DEFAULT = { v:0, settings:{portions:4, rules:["fisk","valgfritt","vegetar","fisk","kos","helg","helg"], quick:true, reuse:true, mine:true, swaps:[]},
   weeks:{}, custom:[], fav:[], never:[], lists:{} };
 let S = Object.assign(clone(DEFAULT), local.get("state", {}));
 S.settings = Object.assign(clone(DEFAULT.settings), S.settings || {});
-// fra lørdag viser appen neste uke: da er det den dere planlegger og handler til
+// fra lørdag viser appen neste uke: da er det den man planlegger og handler til
 let viewMonday = (() => { const t = new Date(), m = mondayOf(t); return t.getDay() === 6 || t.getDay() === 0 ? addDays(m, 7) : m; })();
 let scope = local.get("scope", "week") === "month" ? "month" : "week";
 
-/* Ingredienser familien vil bytte ut, f.eks. erter -> brokkoli. Gjelder navn, ingredienser og handleliste. */
+/* Ingredienser som skal byttes ut, f.eks. erter -> brokkoli. Gjelder navn, ingredienser og handleliste. */
 function applySwaps(d){
   const swaps = (S.settings.swaps || []).filter(x => x.from);
   if (!swaps.length) return d;
   let n = d.n, ing = d.ing;
   swaps.forEach(({from, to}) => {
-    const f = from.toLowerCase().trim(), rep = to ? parseIng(to) : null;
-    if (!ing.some(i => i.n === f) && !new RegExp(`(^|[^a-zæøå])${f}(?![a-zæøå])`, "i").test(n)) return;
+    const f = from.toLowerCase().trim(), re = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), rep = to ? parseIng(to) : null;
+    if (!ing.some(i => i.n === f) && !new RegExp(`(^|[^a-zæøå])${re}(?![a-zæøå])`, "i").test(n)) return;
     ing = rep ? ing.map(i => i.n === f ? rep : i) : ing.filter(i => i.n !== f);
-    n = n.replace(new RegExp(`(^|[^a-zæøå])${f}(?![a-zæøå])`, "gi"), (m, pre) => rep ? pre + rep.n : pre).replace(/\s+og\s*$/, "").replace(/\s{2,}/g, " ").trim();
+    n = n.replace(new RegExp(`(^|[^a-zæøå])${re}(?![a-zæøå])`, "gi"), (m, pre) => rep ? pre + rep.n : pre).replace(/\s+og\s*$/, "").replace(/\s{2,}/g, " ").trim();
   });
   // samme vare to ganger etter bytte (f.eks. brokkoli fra før + brokkoli for erter): slå sammen
   const merged = [];
@@ -542,7 +480,7 @@ function candidates(rule, dayIdx, mon, usedNow){
 }
 function score(d, rule, chosen){
   let s = Math.random() * 3;
-  // egne retter og favoritter er det dere faktisk lager; startbanken er inspirasjon
+  // egne retter og favoritter er det brukeren faktisk lager; startbanken er inspirasjon
   const mine = S.settings.mine !== false;
   if (S.fav.includes(d.id)) s += mine ? 2 : 2;
   if (d.own) s += mine ? 2.5 : 1;
@@ -719,7 +657,7 @@ function renderList(){
   if (!todo.length && !cart.length) html = `<div class="card">Ingenting på ${month ? "månedshandelen" : "ukeshandelen"} ennå. Planlegg middager under Uke, eller lås faste varer til denne handelen nederst.</div>`;
   else if (!todo.length) html = `<div class="okbox">Alt er i kurven. Trykk «Ferdig handlet» når du er ferdig.</div>`;
   if (cart.length) html += `<details class="dept" open><summary><b>I kurven</b> (${cart.length})</summary><ul class="items" style="margin-top:6px">${cart.map(row).join("")}</ul></details>`;
-  if (basis.length) html += `<details class="dept"><summary><b>Sjekk at dere har</b> (${basis.length})</summary><ul class="items" style="margin-top:6px">${basis.map(row).join("")}</ul></details>`;
+  if (basis.length) html += `<details class="dept"><summary><b>Sjekk at du har</b> (${basis.length})</summary><ul class="items" style="margin-top:6px">${basis.map(row).join("")}</ul></details>`;
   $("#listOut").innerHTML = html;
   const n = all.length, k = cart.length;
   $("#progress").innerHTML = n ? `${k} av ${n} i kurven · ${month ? `uke ${weekNo(viewMonday)}–${weekNo(addDays(viewMonday, 21))}` : `uke ${weekNo(viewMonday)}`}<div class="bar2"><i style="width:${Math.round(k / n * 100)}%"></i></div>` : "";
@@ -863,7 +801,7 @@ function parseImport(text){
 $("#importDishes").onclick = () => {
   const box = document.createElement("div"); box.className = "dialog";
   box.innerHTML = `<div class="sheet" role="dialog" aria-label="Importer retter"><h3>Importer flere retter</h3>
-    <p class="hint" style="margin-top:0">Én rett per linje. Vil dere ha med type, tid og ingredienser, skriv slik:</p>
+    <p class="hint" style="margin-top:0">Én rett per linje. Vil du ha med type, tid og ingredienser, skriv slik:</p>
     <pre style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;overflow-x:auto;margin:6px 0">Kyllinggryte à la mamma | kylling | 35
 600 g kyllingfilet
 1 boks kokosmelk
@@ -937,7 +875,8 @@ function renderSettings(){
   $("#optMine").setAttribute("aria-pressed", String(S.settings.mine !== false));
   const c = conn();
   $("#apiUrl").value = c.api || ""; $("#apiKey").value = c.k || "";
-  $("#shareState").innerHTML = c.api ? `<div class="okbox">Koblet til felles lagring. Endringer dere gjør, vises hos den andre innen et halvt minutt.</div>` : `<div class="warnbox">Ikke koblet. Planen lagres bare på denne enheten til dere kobler til regnearket.</div>`;
+  $("#shareState").innerHTML = c.api ? `<div class="okbox">Koblet til felles lagring. Endringer vises hos de andre innen et halvt minutt.</div>` : `<p class="hint" style="margin-top:0">Ikke koblet. Planen lagres bare på denne enheten.</p>`;
+  if (c.api) $("#shareCard").open = true;
   $("#shareLink").disabled = !c.api; $("#disconnect").disabled = !c.api;
 }
 function swapsChanged(){ DISHES = allDishes(); save(); renderSettings(); renderAll(); }
@@ -958,6 +897,78 @@ $("#rules").addEventListener("change", e => { if (e.target.dataset.rule){ S.sett
 $("#optQuick").onclick = () => { S.settings.quick = !S.settings.quick; save(); renderSettings(); };
 $("#optReuse").onclick = () => { S.settings.reuse = !S.settings.reuse; save(); renderSettings(); };
 $("#optMine").onclick = () => { S.settings.mine = S.settings.mine === false; save(); renderSettings(); };
+
+/* ---------- kopi av planen som fil ----------
+   Koblingen til felles lagring (adresse og nøkkel) er aldri med i kopien. */
+const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+const arr = x => Array.isArray(x) ? x : [];
+const str = (x, max = 200) => typeof x === "string" ? x.slice(0, max) : "";
+const okId = x => typeof x === "string" && /^[\w-]{1,60}$/.test(x);
+const okDate = x => typeof x === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x);
+/* Bygger planen på nytt av bare kjente felter, så en ødelagt eller fremmed fil ikke kan stoppe appen */
+function cleanState(raw){
+  const r = obj(raw), rs = obj(r.settings), D = DEFAULT.settings, out = clone(DEFAULT);
+  const depts = arr(rs.deptOrder).filter((d, i, a) => DEPTS_ALL.includes(d) && a.indexOf(d) === i);
+  out.settings = {
+    portions: Math.max(1, Math.min(20, Math.round(+rs.portions) || D.portions)),
+    rules: D.rules.map((d, i) => RULES.some(x => x[0] === arr(rs.rules)[i]) ? rs.rules[i] : d),
+    quick: rs.quick !== false, reuse: rs.reuse !== false, mine: rs.mine !== false,
+    swaps: arr(rs.swaps).map(x => ({from:str(obj(x).from).trim(), to:str(obj(x).to).trim()})).filter(x => x.from),
+    ...(depts.length ? {deptOrder:depts} : {})
+  };
+  Object.entries(obj(r.weeks)).forEach(([k, w]) => {
+    if (okDate(k)) out.weeks[k] = {days: Array.from({length:7}, (_, i) => { const d = obj(arr(obj(w).days)[i]); return {id: okId(d.id) ? d.id : null, lock: !!d.lock}; })};
+  });
+  out.custom = arr(r.custom).map(obj).filter(c => okId(c.id) && str(c.n).trim()).map(c => ({id:c.id, n:str(c.n).trim(), k: CATS.some(x => x[0] === c.k) ? c.k : "annet",
+    t: Math.max(0, Math.min(1000, Math.round(+c.t) || 30)), kos:!!c.kos, helg:!!c.helg, lines: arr(c.lines).map(l => str(l).trim()).filter(Boolean)}));
+  out.fav = arr(r.fav).filter(okId); out.never = arr(r.never).filter(okId);
+  Object.entries(obj(r.lists)).forEach(([k, l]) => {
+    if (!/^[wm]:/.test(k) || !okDate(k.slice(2))) return;
+    const L = obj(l);
+    out.lists[k] = {checked: Object.fromEntries(Object.keys(obj(L.checked)).filter(x => L.checked[x]).map(x => [x, 1])),
+      bought: Object.fromEntries(Object.entries(obj(L.bought)).filter(([, v]) => okDate(v))),
+      extra: arr(L.extra).map(x => ({t:str(obj(x).t), done:!!obj(x).done})).filter(x => x.t)};
+  });
+  if (Array.isArray(r.staples)){
+    const seen = new Set();
+    out.staples = r.staples.map(obj).filter(x => okId(x.id) && str(x.n).trim() && !seen.has(x.id) && seen.add(x.id)).map(x => ({id:x.id, n:str(x.n).trim(), dept: DEPTS_ALL.includes(x.dept) ? x.dept : "Annet",
+      plan: PLANS.some(q => q[0] === x.plan) ? x.plan : "behov", amt:str(x.amt, 40), empty:!!x.empty, last: okDate(x.last) ? x.last : null}));
+    out.staplesV = STAPLES_VER;
+  }
+  return out;
+}
+$("#saveCopy").onclick = () => {
+  ensureStaples();
+  const plan = cleanState(S); delete plan.v;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({app:"middagsplan", format:1, lagret:ymd(new Date()), plan}, null, 1)], {type:"application/json"}));
+  const t = new Date(); a.download = `middagsplan-${pad(t.getDate())}.${pad(t.getMonth() + 1)}.${String(t.getFullYear()).slice(2)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast("Kopien er lagret som fil");
+};
+$("#loadCopy").onclick = () => $("#copyFile").click();
+$("#copyFile").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  let data = null;
+  try { if (file.size < 5e6) data = JSON.parse(await file.text()); } catch {}
+  if (data?.app !== "middagsplan" || !data.plan || typeof data.plan !== "object" || Array.isArray(data.plan)){ toast("Fila er ikke en kopi fra Middagsplan"); return; }
+  if (data.format > 1){ toast("Kopien er laget av en nyere versjon. Last siden på nytt."); return; }
+  const plan = cleanState(data.plan), n = Object.values(plan.weeks).filter(w => w.days.some(d => d.id)).length;
+  const when = okDate(data.lagret) ? ` fra ${data.lagret.slice(8)}.${data.lagret.slice(5, 7)}.${data.lagret.slice(2, 4)}` : "";
+  const box = document.createElement("div"); box.className = "dialog";
+  box.innerHTML = `<div class="sheet" role="dialog" aria-label="Hent kopi"><h3>Hente kopien${when}?</h3>
+    <p>Kopien har ${n} ${n === 1 ? "uke" : "uker"} med middager, ${plan.custom.length} ${plan.custom.length === 1 ? "egen rett" : "egne retter"} og ${(plan.staples || []).length} ${(plan.staples || []).length === 1 ? "fast vare" : "faste varer"}.</p>
+    <p>Den erstatter planen du har nå${conn().api ? ", <b>også hos alle du deler med</b>" : ""}. Vil du ta vare på den du har, trykk Avbryt og lagre en kopi av den først.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn main" data-ok>Hent og erstatt</button><button class="btn" data-close>Avbryt</button></div></div>`;
+  box.addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (ev.target === box || b?.dataset.close !== undefined){ box.remove(); return; }
+    if (b?.dataset.ok === undefined) return;
+    plan.v = S.v; S = plan; // versjonsnummeret følger felles lagring, ikke kopien
+    DISHES = allDishes(); save(); renderAll(); box.remove(); toast("Kopien er hentet");
+  });
+  document.body.appendChild(box); box.querySelector("[data-close]").focus();
+});
 
 /* ---------- felles lagring via Apps Script ---------- */
 const conn = () => local.get("conn", {});
@@ -984,7 +995,7 @@ async function api(body){
 async function push(){
   try {
     const j = await api({action:"set", base:S.v, state:S, readable:readable()});
-    if (j.conflict){ S = Object.assign(clone(DEFAULT), j.state); S.settings = Object.assign(clone(DEFAULT.settings), S.settings || {}); DISHES = allDishes(); local.set("state", S); renderAll(); toast("Oppdatert med endringer fra den andre"); }
+    if (j.conflict){ S = Object.assign(clone(DEFAULT), j.state); S.settings = Object.assign(clone(DEFAULT.settings), S.settings || {}); DISHES = allDishes(); local.set("state", S); renderAll(); toast("Oppdatert med endringer fra en annen enhet"); }
     else { S.v = j.v; local.set("state", S); }
     dirty = false; setSync(`<b>●</b> Felles · lagret ${new Date().toLocaleTimeString("nb-NO", {hour:"2-digit", minute:"2-digit"})}`);
   } catch (e) { setSync("Ikke lagret felles ennå, prøver igjen"); clearTimeout(pushTimer); pushTimer = setTimeout(push, 8000); }

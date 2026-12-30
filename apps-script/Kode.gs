@@ -7,7 +7,7 @@
  *
  * Oppsett (én gang):
  *   1. Kjør funksjonen «oppsett» (godkjenn tilgang). Loggen viser regnearket og nøkkelen.
- * 2. Implementer → Ny implementering → Nettapp. Kjør som: Meg. Hvem har tilgang: Alle.
+ *   2. Implementer → Ny implementering → Nettapp. Kjør som: Meg. Hvem har tilgang: Alle.
  *   3. Lim inn nettapp-adressen og nøkkelen under Oppsett i middagsplanen.
  */
 
@@ -61,7 +61,7 @@ function behandle(p) {
     lock.waitLock(10000);
     try {
       const cur = les();
-      // Har den andre lagret siden denne telefonen sist hentet, sendes den nyeste planen tilbake
+      // Har noen andre lagret siden denne enheten sist hentet, sendes den nyeste planen tilbake
       if (cur && p.base !== undefined && p.base !== null && cur.v !== p.base) return { conflict: true, state: cur };
       const state = p.state || {};
       state.v = (cur && cur.v ? cur.v : 0) + 1;
